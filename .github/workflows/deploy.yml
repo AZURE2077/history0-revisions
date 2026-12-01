@@ -21,4 +21,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_A }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_A }}
-        run: npx wrangler pages deploy . --project-name=history0-revisions --branch=main
+        run: npx wrangler pages deploy . --project-name=moe-portal --branch=main
