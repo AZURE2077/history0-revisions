@@ -1,4 +1,4 @@
-name: Test Single Cloudflare Deployment
+name: Multi-Account Cloudflare Deployment
 
 on:
   push:
@@ -8,6 +8,19 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - account: A
+            worker_name: moe-portal
+            token_secret: CF_API_TOKEN_A
+            account_id_secret: CF_ACCOUNT_ID_A
+          - account: B
+            worker_name: mims
+            token_secret: CF_API_TOKEN_B
+            account_id_secret: CF_ACCOUNT_ID_B
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -17,8 +30,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Deploy via Wrangler CLI
+      - name: Deploy to ${{ matrix.worker_name }} (Account ${{ matrix.account }})
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_A }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_A }}
-        run: npx wrangler deploy --name moe-portal --assets=. --compatibility-date=2026-12-01
+          CLOUDFLARE_API_TOKEN: ${{ secrets[matrix.token_secret] }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets[matrix.account_id_secret] }}
+        run: npx wrangler deploy --name ${{ matrix.worker_name }} --assets=. --compatibility-date=2026-12-01
