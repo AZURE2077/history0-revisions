@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Grow a Garden in Growden.io | Free Garden Game</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  #unity-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #unity-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+  #unity-loading-container {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #2e7d32;
+  }
+  #unity-loading-container .logo {
+    width: min(360px, 70vw);
+    height: auto;
+  }
+  #loading-percentage { font-size: 28px; font-weight: bold; }
+  #loading-tip {
+    max-width: 80vw;
+    text-align: center;
+    font-size: 16px;
+    transition: opacity .5s;
+  }
+  #unity-loading-bar {
+    width: min(420px, 80vw);
+    height: 16px;
+    background: rgba(0,0,0,.35);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #unity-loading-bar-inner {
+    width: 0%;
+    height: 100%;
+    background: #9be564;
+    transition: width .2s;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+<div id="unity-container"><canvas id="unity-canvas"></canvas></div>
+
+<div id="unity-loading-container">
+  <div id="loading-percentage">1%</div>
+  <div id="loading-tip">TIP: Your garden grows offline while you're not playing, come back to see the growth!</div>
+  <img class="logo" alt="Growden.io Logo" src="https://cdn.jsdelivr.net/gh/bubblfan/cg-rip@main/growden.io/logo.webp" />
+  <div id="unity-loading-bar"><div id="unity-loading-bar-inner"></div></div>
+</div>
+
+<script>
+/* ---------- Asset roots ---------- */
+const BUILD_ROOT = "https://cdn.jsdelivr.net/gh/bubblfan/cg-rip@main/growden.io/Build";
+const STREAMING_ROOT = "https://raw.githubusercontent.com/bubblfan/cg-rip/main/growden.io/StreamingAssets";
+const STREAMING_WEBGL_ROOT = STREAMING_ROOT + "/aa17z53627584/WebGL";
+const GROWDEN_DOCUMENT_URL = "https://growden.io/";
+
+/* ---------- URL rewriting (fetch / XHR / WebSocket) ---------- */
+function rewriteGrowdenAssetUrl(u) {
+  if (typeof u !== "string") return u;
+  if (u.includes("https://usa-4.growden.io/")) return u.replace("https://usa-4.growden.io/", "https://asia-2.growden.io/");
+  if (u.includes("wss://usa-4.growden.io/")) return u.replace("wss://usa-4.growden.io/", "wss://asia-2.growden.io/");
+  if (u.includes("https://files.growden.io/static/17z53627584/WebGL"))
+    return u.replace("https://files.growden.io/static/17z53627584/WebGL", STREAMING_WEBGL_ROOT);
+  if (u.includes("https://files.growden.io/static/17z53627584"))
+    return u.replace("https://files.growden.io/static/17z53627584", STREAMING_WEBGL_ROOT);
+  if (u.includes("StreamingAssets")) return STREAMING_ROOT + u.split("StreamingAssets")[1];
+  return u;
+}
+
+const originalFetch = window.fetch;
+window.fetch = function (...args) {
+  args[0] = rewriteGrowdenAssetUrl(args[0]);
+  return originalFetch.apply(this, args);
+};
+
+const originalXHROpen = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function (method, u, ...rest) {
+  return originalXHROpen.call(this, method, rewriteGrowdenAssetUrl(u), ...rest);
+};
+
+window.WebSocket = new Proxy(window.WebSocket, {
+  construct(target, args) {
+    args[0] = rewriteGrowdenAssetUrl(args[0]);
+    return Reflect.construct(target, args);
+  },
+});
+
+/* ---------- history.pushState / replaceState hash fix ---------- */
+const _push = history.pushState.bind(history);
+const _replace = history.replaceState.bind(history);
+function normalizeHistoryUrl(s) {
+  if (s == null) return s;
+  s = String(s);
+  const cur = location.origin + location.pathname + location.search;
+  if (s.charAt(0) === "#") return cur + s;
+  try {
+    const p = new URL(s);
+    if (p.origin !== location.origin && p.hash) return cur + p.hash;
+  } catch (e) {}
+  return s;
+}
+history.pushState = (st, t, u) => _push(st, t, normalizeHistoryUrl(u));
+history.replaceState = (st, t, u) => _replace(st, t, normalizeHistoryUrl(u));
+
+/* ---------- Patch Unity framework's document URL check ---------- */
+async function getPatchedFrameworkUrl(frameworkUrl) {
+  try {
+    const res = await originalFetch(frameworkUrl);
+    if (!res.ok) throw new Error("Framework fetch failed: " + res.status);
+    const src = await res.text();
+    const original = "function _JS_SystemInfo_GetDocumentURL(buffer,bufferSize){if(buffer)stringToUTF8(document.URL,buffer,bufferSize);return lengthBytesUTF8(document.URL)}";
+    const patched = 'function _JS_SystemInfo_GetDocumentURL(buffer,bufferSize){var url="' + GROWDEN_DOCUMENT_URL + '";if(buffer)stringToUTF8(url,buffer,bufferSize);return lengthBytesUTF8(url)}';
+    if (!src.includes(original)) return frameworkUrl;
+    return URL.createObjectURL(new Blob([src.replace(original, patched)], { type: "application/javascript" }));
+  } catch (e) {
+    console.error("Could not patch Unity framework:", e);
+    return frameworkUrl;
+  }
+}
+
+/* ---------- Load zipped wasm ---------- */
+async function loadWasmBlobUrl() {
+  const res = await fetch(BUILD_ROOT + "/3ccec5462abb1bddeb508a23f3ef9d51.wasm.zip");
+  if (!res.ok) throw new Error("Failed to fetch wasm zip: " + res.status);
+  const zip = await JSZip.loadAsync(await res.arrayBuffer());
+  const name = Object.keys(zip.files).find((f) => f.endsWith(".wasm"));
+  if (!name) throw new Error("No .wasm in zip");
+  const data = await zip.file(name).async("arraybuffer");
+  return URL.createObjectURL(new Blob([data], { type: "application/wasm" }));
+}
+
+/* ---------- Loading tips ---------- */
+(function () {
+  const tips = [
+    "TIP: Your garden grows offline while you're not playing, come back to see the growth!",
+    "TIP: Some fruits can mutate — rare mutations are worth a lot more!",
+    "TIP: Compete with friends to see who can collect the most fruits.",
+    "TIP: Some missions give bonus rewards — check your quests often.",
+  ];
+  const el = document.getElementById("loading-tip");
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % tips.length;
+    el.style.opacity = 0;
+    setTimeout(() => { el.textContent = tips[i]; el.style.opacity = 1; }, 500);
+  }, 7000);
+})();
+
+/* ---------- Boot ---------- */
+(async function () {
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  const canvas = document.querySelector("#unity-canvas");
+  const loadingContainer = document.querySelector("#unity-loading-container");
+  const loadingBar = document.querySelector("#unity-loading-bar-inner");
+  const loadingPct = document.querySelector("#loading-percentage");
+
+  const minProg = 51, maxProg = 99;
+  let target = minProg;
+  const progressInterval = setInterval(() => {
+    target = Math.min(Math.max(target + 0.12, minProg), maxProg);
+    loadingBar.style.width = target + "%";
+    loadingPct.textContent = Math.floor(target) + "%";
+  }, 100);
+
+  if (isMobile) {
+    document.addEventListener("touchmove", (e) => { if (e.scale !== 1) e.preventDefault(); }, { passive: false });
+  }
+
+  try {
+    const [wasmUrl, frameworkUrl] = await Promise.all([
+      loadWasmBlobUrl(),
+      getPatchedFrameworkUrl(BUILD_ROOT + "/713c295cbe0e74345cd32a235900a34f.framework.js"),
+    ]);
+
+    const parsed = parseFloat(localStorage.getItem("ResolutionScale"));
+    const dpr = !isNaN(parsed) ? parsed : (isMobile ? 1.3 : 1.0);
+
+    const config = {
+      dataUrl: BUILD_ROOT + "/a7371a7fda98b71ac1cfdee56a79772b.data",
+      frameworkUrl: frameworkUrl,
+      codeUrl: wasmUrl,
+      streamingAssetsUrl: STREAMING_ROOT,
+      companyName: "LEGiON Platforms",
+      productName: "Growden.io",
+      productVersion: "17z53627584",
+      autoSyncPersistentDataPath: true,
+      devicePixelRatio: dpr,
+    };
+
+    // Load the Unity loader script, then start
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = BUILD_ROOT + "/88e4e230596a7f739263fc16965e0da7.loader.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Failed to load Unity loader"));
+      document.body.appendChild(s);
+    });
+
+    const unityInstance = await createUnityInstance(canvas, config, (p) => {
+      const actual = Math.min(Math.max(p * 100, minProg), maxProg);
+      if (actual > target) target = actual;
+    });
+
+    window.unityInstance = unityInstance;
+    clearInterval(progressInterval);
+    loadingBar.style.width = "100%";
+    loadingPct.textContent = "100%";
+    loadingContainer.remove();
+  } catch (err) {
+    clearInterval(progressInterval);
+    console.error(err);
+    loadingPct.textContent = "Failed to load";
+  }
+})();
+</script>
+</body>
+</html>
