@@ -659,18 +659,10 @@
       const isCloaked = window.location.href === 'about:blank' || window.location.href === 'about:srcdoc' || ls.get('hr_safer_alt_used') === '1' || isInIframe;
       ls.remove('hr_safer_alt_used');
 
-      if (isCloaked) {
-        viewLauncher.classList.add('hidden-view');
-        viewHome.classList.remove('hidden-view');
-        viewHome.classList.add('flex');
-      } else {
-        lobbyAudio.pause();
-        lobbyAudio.src = '';
-        currentTrackFile = null;
-        musicShouldPlay = false;
-        viewLauncher.classList.remove('hidden-view');
-        viewLauncher.classList.add('flex');
-      }
+      viewLauncher.classList.add('hidden-view');
+      viewLauncher.classList.remove('flex');
+      viewHome.classList.remove('hidden-view');
+      viewHome.classList.add('flex');
 
       document.getElementById('btn-launch-cloaked').addEventListener('click', () => {
         viewLauncher.classList.add('hidden-view');
