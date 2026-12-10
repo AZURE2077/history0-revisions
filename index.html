@@ -227,9 +227,6 @@
                     
           <h2 class="text-3xl font-bold text-theme-text font-sans tracking-tight">History Notes📖</h2>
           
-          <p class="text-theme-muted text-sm leading-relaxed">
-            Indulge yourself in the rich history of Singapore through this comprehensive History Guide</code>. Click on any chapter to get learning!
-          </p>
           
           <div class="flex flex-col sm:flex-row gap-4 justify-center pt-6 relative z-10">
             <button id="btn-launch-cloaked" class="px-14 py-3 bg-theme-text text-theme-bg font-bold rounded-xl hover:scale-105 transition-all shadow-glow hover:bg-theme-accent">
@@ -676,16 +673,10 @@
       }
 
       document.getElementById('btn-launch-cloaked').addEventListener('click', () => {
-        ls.set('hr_safer_alt_used', '1');
-        let newWin = window.open('about:blank', '_blank');
-        if (!newWin || newWin.closed || typeof newWin.closed == 'undefined') {
-          alert("Popup blocked! Please allow popups for this site, or just choose 'Play Here'.");
-        } else {
-          newWin.document.open();
-          newWin.document.write(`<!DOCTYPE html>` + document.documentElement.outerHTML);
-          newWin.document.close();
-          window.location.replace(appSettings.cloakUrl || 'https://vle.learning.moe.edu.sg');
-        }
+        viewLauncher.classList.add('hidden-view');
+        viewLauncher.classList.remove('flex');
+        viewHome.classList.remove('hidden-view');
+        viewHome.classList.add('flex');
       });
 
       document.getElementById('btn-play-here').addEventListener('click', () => {
