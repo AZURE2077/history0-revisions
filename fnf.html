@@ -1,277 +1,412 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
+  <head>
+    <base
+      href="https://cdn.jsdelivr.net/gh/bubblfan/fridayfunk@65da3b8e88b909a8e27f8d750533a758d8dc54f3/"
+    />
+    <meta charset="utf-8" />
 
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Friday Night Funkin'</title>
 
-<script>
-  function fireEnter() {
-    const opts = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
-    // Fire on every possible target so OpenFL/Lime catches it
-    const targets = [
-      document,
-      window,
-      document.body,
-      document.getElementById('openfl-content'),
-      document.querySelector('#openfl-content canvas'),
-    ].filter(Boolean);
+    <meta
+      id="viewport"
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
 
-    targets.forEach(t => {
-      t.dispatchEvent(new KeyboardEvent('keydown', opts));
-      t.dispatchEvent(new KeyboardEvent('keypress', opts));
-      t.dispatchEvent(new KeyboardEvent('keyup', opts));
-    });
-  }
+    <link rel="shortcut icon" type="image/png" href="favicon.png" />
 
-  // Wait for canvas to exist before attaching listeners
-  function attachListeners() {
-    const canvas = document.querySelector('#openfl-content canvas');
-    const target = canvas || document;
+    <script type="text/javascript" src="Funkin.js"></script>
 
-    target.addEventListener('click', fireEnter);
-    target.addEventListener('touchend', function(e) {
-      e.preventDefault();
-      fireEnter();
-    }, { passive: false });
+    <script>
+      window.addEventListener(
+        "touchmove",
+        function (event) {
+          event.preventDefault();
+        },
+        { capture: false, passive: false },
+      );
+      if (
+        typeof window.devicePixelRatio != "undefined" &&
+        window.devicePixelRatio > 2
+      ) {
+        var meta = document.getElementById("viewport");
+        meta.setAttribute(
+          "content",
+          "width=device-width, initial-scale=" +
+            2 / window.devicePixelRatio +
+            ", user-scalable=no",
+        );
+      }
+    </script>
 
-    // Also keep document-level as fallback
-    if (canvas) {
-      document.addEventListener('click', fireEnter);
-      document.addEventListener('touchend', function(e) {
-        e.preventDefault();
-        fireEnter();
-      }, { passive: false });
-    }
-  }
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      #openfl-content {
+        background: #000000;
+        width: 100%;
+        height: 100%;
+      }
+      @font-face {
+        font-family: "5by7";
+        src:
+          url("assets/fonts/5by7.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/5by7.woff") format("woff"),
+          url("assets/fonts/5by7.ttf") format("truetype"),
+          url("assets/fonts/5by7.svg#5by7") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "5by7 Bold";
+        src:
+          url("assets/fonts/5by7_b.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/5by7_b.woff") format("woff"),
+          url("assets/fonts/5by7_b.ttf") format("truetype"),
+          url("assets/fonts/5by7_b.svg#5by7%20Bold") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DS-Digital";
+        src:
+          url("assets/fonts/DS-DIGI.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/DS-DIGI.TTF") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DS-Digital Bold";
+        src:
+          url("assets/fonts/DS-DIGIB.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/DS-DIGIB.TTF") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DS-Digital Italic";
+        src:
+          url("assets/fonts/DS-DIGII.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/DS-DIGII.TTF") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DS-Digital Bold Italic";
+        src:
+          url("assets/fonts/DS-DIGIT.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/DS-DIGIT.TTF") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata Black";
+        src:
+          url("assets/fonts/Inconsolata-Black.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-Black.woff") format("woff"),
+          url("assets/fonts/Inconsolata-Black.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-Black.svg#Inconsolata%20Black")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata Bold";
+        src:
+          url("assets/fonts/Inconsolata-Bold.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-Bold.woff") format("woff"),
+          url("assets/fonts/Inconsolata-Bold.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-Bold.svg#Inconsolata%20Bold")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata ExtraBold";
+        src:
+          url("assets/fonts/Inconsolata-ExtraBold.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-ExtraBold.woff") format("woff"),
+          url("assets/fonts/Inconsolata-ExtraBold.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-ExtraBold.svg#Inconsolata%20ExtraBold")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata ExtraLight";
+        src:
+          url("assets/fonts/Inconsolata-ExtraLight.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-ExtraLight.woff") format("woff"),
+          url("assets/fonts/Inconsolata-ExtraLight.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-ExtraLight.svg#Inconsolata%20ExtraLight")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata Medium";
+        src:
+          url("assets/fonts/Inconsolata-Medium.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-Medium.woff") format("woff"),
+          url("assets/fonts/Inconsolata-Medium.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-Medium.svg#Inconsolata%20Medium")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata Regular";
+        src:
+          url("assets/fonts/Inconsolata-Regular.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-Regular.woff") format("woff"),
+          url("assets/fonts/Inconsolata-Regular.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-Regular.svg#Inconsolata%20Regular")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Inconsolata SemiBold";
+        src:
+          url("assets/fonts/Inconsolata-SemiBold.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Inconsolata-SemiBold.woff") format("woff"),
+          url("assets/fonts/Inconsolata-SemiBold.ttf") format("truetype"),
+          url("assets/fonts/Inconsolata-SemiBold.svg#Inconsolata%20SemiBold")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Pixel Arial 11 Bold";
+        src:
+          url("assets/fonts/pixel.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/pixel.woff") format("woff"),
+          url("assets/fonts/pixel.otf") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Quantico-Bold";
+        src:
+          url("assets/fonts/Quantico-Bold.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Quantico-Bold.woff") format("woff"),
+          url("assets/fonts/Quantico-Bold.ttf") format("truetype"),
+          url("assets/fonts/Quantico-Bold.svg#Quantico-Bold") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Quantico-BoldItalic";
+        src:
+          url("assets/fonts/Quantico-BoldItalic.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Quantico-BoldItalic.woff") format("woff"),
+          url("assets/fonts/Quantico-BoldItalic.ttf") format("truetype"),
+          url("assets/fonts/Quantico-BoldItalic.svg#Quantico-BoldItalic")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Quantico-Italic";
+        src:
+          url("assets/fonts/Quantico-Italic.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Quantico-Italic.woff") format("woff"),
+          url("assets/fonts/Quantico-Italic.ttf") format("truetype"),
+          url("assets/fonts/Quantico-Italic.svg#Quantico-Italic") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Quantico";
+        src:
+          url("assets/fonts/Quantico-Regular.eot?#iefix")
+            format("embedded-opentype"),
+          url("assets/fonts/Quantico-Regular.woff") format("woff"),
+          url("assets/fonts/Quantico-Regular.ttf") format("truetype"),
+          url("assets/fonts/Quantico-Regular.svg#Quantico") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "VCR OSD Mono";
+        src:
+          url("assets/fonts/vcr.eot?#iefix") format("embedded-opentype"),
+          url("assets/fonts/vcr.woff") format("woff"),
+          url("assets/fonts/vcr.ttf") format("truetype"),
+          url("assets/fonts/vcr.svg#VCR%20OSD%20Mono") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Nokia Cellphone FC Small";
+        src:
+          url("flixel/fonts/nokiafc22.eot?#iefix") format("embedded-opentype"),
+          url("flixel/fonts/nokiafc22.woff") format("woff"),
+          url("flixel/fonts/nokiafc22.ttf") format("truetype"),
+          url("flixel/fonts/nokiafc22.svg#Nokia%20Cellphone%20FC%20Small")
+            format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Monsterrat";
+        src:
+          url("flixel/fonts/monsterrat.eot?#iefix") format("embedded-opentype"),
+          url("flixel/fonts/monsterrat.woff") format("woff"),
+          url("flixel/fonts/monsterrat.ttf") format("truetype"),
+          url("flixel/fonts/monsterrat.svg#Monsterrat") format("svg");
+        font-weight: normal;
+        font-style: normal;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      >This webpage makes extensive use of JavaScript. Please enable JavaScript
+      in your web browser to view this page.</noscript
+    >
 
-  // Canvas is created dynamically by Lime, so poll for it
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      setTimeout(attachListeners, 500);
-    });
-  } else {
-    setTimeout(attachListeners, 500);
-  }
-</script>	
-<base href="https://cdn.jsdelivr.net/gh/genizy/fridayfunk@65da3b8e88b909a8e27f8d750533a758d8dc54f3/">
-	<meta charset="utf-8">
-	
-	<title>Friday Night Funkin'</title>
-	
-	<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-	<meta name="apple-mobile-web-app-capable" content="yes">
-	
-	
-	<link rel="shortcut icon" type="image/png" href="favicon.png">
-	
-	
-	<script type="text/javascript" src="Funkin.js"></script>
-	
-	<script>
-		window.addEventListener ("touchmove", function (event) { event.preventDefault (); }, { capture: false, passive: false });
-		if (typeof window.devicePixelRatio != 'undefined' && window.devicePixelRatio > 2) {
-			var meta = document.getElementById ("viewport");
-			meta.setAttribute ('content', 'width=device-width, initial-scale=' + (2 / window.devicePixelRatio) + ', user-scalable=no');
-		}
-	</script>
-	
-	<style>
-		html,body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-		#openfl-content { background: #000000; width: 100%; height: 100%; }
-		@font-face {
-			font-family: '5by7';
-			src: url('assets/fonts/5by7.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/5by7.woff') format('woff'),
-			url('assets/fonts/5by7.ttf') format('truetype'),
-			url('assets/fonts/5by7.svg#5by7') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: '5by7 Bold';
-			src: url('assets/fonts/5by7_b.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/5by7_b.woff') format('woff'),
-			url('assets/fonts/5by7_b.ttf') format('truetype'),
-			url('assets/fonts/5by7_b.svg#5by7%20Bold') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'DS-Digital';
-			src: url('assets/fonts/DS-DIGI.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/DS-DIGI.TTF') format('truetype');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'DS-Digital Bold';
-			src: url('assets/fonts/DS-DIGIB.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/DS-DIGIB.TTF') format('truetype');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'DS-Digital Italic';
-			src: url('assets/fonts/DS-DIGII.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/DS-DIGII.TTF') format('truetype');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'DS-Digital Bold Italic';
-			src: url('assets/fonts/DS-DIGIT.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/DS-DIGIT.TTF') format('truetype');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata Black';
-			src: url('assets/fonts/Inconsolata-Black.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-Black.woff') format('woff'),
-			url('assets/fonts/Inconsolata-Black.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-Black.svg#Inconsolata%20Black') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata Bold';
-			src: url('assets/fonts/Inconsolata-Bold.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-Bold.woff') format('woff'),
-			url('assets/fonts/Inconsolata-Bold.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-Bold.svg#Inconsolata%20Bold') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata ExtraBold';
-			src: url('assets/fonts/Inconsolata-ExtraBold.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-ExtraBold.woff') format('woff'),
-			url('assets/fonts/Inconsolata-ExtraBold.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-ExtraBold.svg#Inconsolata%20ExtraBold') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata ExtraLight';
-			src: url('assets/fonts/Inconsolata-ExtraLight.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-ExtraLight.woff') format('woff'),
-			url('assets/fonts/Inconsolata-ExtraLight.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-ExtraLight.svg#Inconsolata%20ExtraLight') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata Medium';
-			src: url('assets/fonts/Inconsolata-Medium.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-Medium.woff') format('woff'),
-			url('assets/fonts/Inconsolata-Medium.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-Medium.svg#Inconsolata%20Medium') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata Regular';
-			src: url('assets/fonts/Inconsolata-Regular.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-Regular.woff') format('woff'),
-			url('assets/fonts/Inconsolata-Regular.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-Regular.svg#Inconsolata%20Regular') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Inconsolata SemiBold';
-			src: url('assets/fonts/Inconsolata-SemiBold.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Inconsolata-SemiBold.woff') format('woff'),
-			url('assets/fonts/Inconsolata-SemiBold.ttf') format('truetype'),
-			url('assets/fonts/Inconsolata-SemiBold.svg#Inconsolata%20SemiBold') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Pixel Arial 11 Bold';
-			src: url('assets/fonts/pixel.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/pixel.woff') format('woff'),
-			url('assets/fonts/pixel.otf') format('truetype');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Quantico-Bold';
-			src: url('assets/fonts/Quantico-Bold.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Quantico-Bold.woff') format('woff'),
-			url('assets/fonts/Quantico-Bold.ttf') format('truetype'),
-			url('assets/fonts/Quantico-Bold.svg#Quantico-Bold') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Quantico-BoldItalic';
-			src: url('assets/fonts/Quantico-BoldItalic.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Quantico-BoldItalic.woff') format('woff'),
-			url('assets/fonts/Quantico-BoldItalic.ttf') format('truetype'),
-			url('assets/fonts/Quantico-BoldItalic.svg#Quantico-BoldItalic') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Quantico-Italic';
-			src: url('assets/fonts/Quantico-Italic.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Quantico-Italic.woff') format('woff'),
-			url('assets/fonts/Quantico-Italic.ttf') format('truetype'),
-			url('assets/fonts/Quantico-Italic.svg#Quantico-Italic') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Quantico';
-			src: url('assets/fonts/Quantico-Regular.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/Quantico-Regular.woff') format('woff'),
-			url('assets/fonts/Quantico-Regular.ttf') format('truetype'),
-			url('assets/fonts/Quantico-Regular.svg#Quantico') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'VCR OSD Mono';
-			src: url('assets/fonts/vcr.eot?#iefix') format('embedded-opentype'),
-			url('assets/fonts/vcr.woff') format('woff'),
-			url('assets/fonts/vcr.ttf') format('truetype'),
-			url('assets/fonts/vcr.svg#VCR%20OSD%20Mono') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Nokia Cellphone FC Small';
-			src: url('flixel/fonts/nokiafc22.eot?#iefix') format('embedded-opentype'),
-			url('flixel/fonts/nokiafc22.woff') format('woff'),
-			url('flixel/fonts/nokiafc22.ttf') format('truetype'),
-			url('flixel/fonts/nokiafc22.svg#Nokia%20Cellphone%20FC%20Small') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
-		@font-face {
-			font-family: 'Monsterrat';
-			src: url('flixel/fonts/monsterrat.eot?#iefix') format('embedded-opentype'),
-			url('flixel/fonts/monsterrat.woff') format('woff'),
-			url('flixel/fonts/monsterrat.ttf') format('truetype'),
-			url('flixel/fonts/monsterrat.svg#Monsterrat') format('svg');
-			font-weight: normal;
-			font-style: normal;
-		}
+    <div id="openfl-content"></div>
 
-	</style>
-	
-</head>
-<body>
-	
-	<noscript>This webpage makes extensive use of JavaScript. Please enable JavaScript in your web browser to view this page.</noscript>
-	
-	<div id="openfl-content"></div>
-	
-	<script type="text/javascript">
-		lime.embed ("Funkin", "openfl-content", 1280, 720, { parameters: {} });
-	</script>
-	
-</body>
+    <script type="text/javascript">
+      lime.embed("Funkin", "openfl-content", 1280, 720, { parameters: {} });
+    </script>
+    <!-- ===== Touch controls overlay ===== -->
+    <style>
+      #tc-toggle {
+        position: fixed; top: 8px; right: 8px; z-index: 10000;
+        display: flex; align-items: center; gap: 6px;
+        font: 11px sans-serif; color: #fff; opacity: 0.7;
+        user-select: none; -webkit-user-select: none;
+      }
+      #tc-toggle .sw {
+        width: 30px; height: 16px; border-radius: 8px; background: #555;
+        position: relative; transition: background 0.15s;
+      }
+      #tc-toggle .sw::after {
+        content: ""; position: absolute; top: 2px; left: 2px;
+        width: 12px; height: 12px; border-radius: 50%; background: #fff;
+        transition: left 0.15s;
+      }
+      #tc-toggle.on .sw { background: #3a9; }
+      #tc-toggle.on .sw::after { left: 16px; }
+      #tc-msg {
+        position: fixed; top: 34px; right: 8px; z-index: 10000;
+        max-width: 240px; padding: 8px 12px; border-radius: 8px;
+        background: rgba(0,0,0,0.75); color: #fff; font: 13px sans-serif;
+        pointer-events: none; transition: opacity 0.5s;
+      }
+      #tc-msg.gone { opacity: 0; }
+      #tc-overlay {
+        position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+        user-select: none; -webkit-user-select: none; touch-action: none;
+      }
+      #tc-overlay.hidden { display: none; }
+      .tc-group {
+        position: absolute; bottom: 16px; display: flex; gap: 10px;
+        pointer-events: none;
+      }
+      #tc-arrows { right: 16px; }
+      #tc-menu { left: 16px; }
+      .tc-btn {
+        pointer-events: auto; touch-action: none;
+        width: 17vmin; height: 17vmin; max-width: 110px; max-height: 110px;
+        border-radius: 14px; border: 2px solid rgba(255,255,255,0.5);
+        background: rgba(255,255,255,0.12); color: #fff;
+        font: bold 6vmin sans-serif; display: flex;
+        align-items: center; justify-content: center;
+      }
+      .tc-btn.small { font-size: 3vmin; width: 14vmin; height: 14vmin; }
+      .tc-btn.down { background: rgba(255,255,255,0.4); }
+      .tc-btn[data-key="37"] { border-color: #c24b99; }
+      .tc-btn[data-key="40"] { border-color: #00ffff; }
+      .tc-btn[data-key="38"] { border-color: #12fa05; }
+      .tc-btn[data-key="39"] { border-color: #f9393f; }
+    </style>
+
+    <div id="tc-toggle"><span>Touch</span><div class="sw"></div></div>
+    <div id="tc-msg">Touch controls are on. Use the switch in the top-right corner to turn them on or off.</div>
+    <div id="tc-overlay">
+      <div class="tc-group" id="tc-menu">
+        <div class="tc-btn small" data-key="27" data-name="Escape">BACK</div>
+        <div class="tc-btn small" data-key="13" data-name="Enter">ENTER</div>
+      </div>
+      <div class="tc-group" id="tc-arrows">
+        <div class="tc-btn" data-key="37" data-name="ArrowLeft">&#9664;</div>
+        <div class="tc-btn" data-key="40" data-name="ArrowDown">&#9660;</div>
+        <div class="tc-btn" data-key="38" data-name="ArrowUp">&#9650;</div>
+        <div class="tc-btn" data-key="39" data-name="ArrowRight">&#9654;</div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        function sendKey(type, code, name) {
+          var ev = new KeyboardEvent(type, {
+            key: name, code: name, bubbles: true, cancelable: true
+          });
+          Object.defineProperty(ev, "keyCode", { get: function () { return code; } });
+          Object.defineProperty(ev, "which", { get: function () { return code; } });
+          window.dispatchEvent(ev);
+        }
+
+        var overlay = document.getElementById("tc-overlay");
+        var toggle = document.getElementById("tc-toggle");
+
+        document.querySelectorAll(".tc-btn").forEach(function (btn) {
+          var code = +btn.dataset.key, name = btn.dataset.name;
+          var pointers = 0;
+          function press(e) {
+            e.preventDefault(); e.stopPropagation();
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+            if (pointers++ === 0) { btn.classList.add("down"); sendKey("keydown", code, name); }
+          }
+          function release(e) {
+            e.preventDefault(); e.stopPropagation();
+            if (pointers > 0 && --pointers === 0) { btn.classList.remove("down"); sendKey("keyup", code, name); }
+          }
+          btn.addEventListener("pointerdown", press);
+          btn.addEventListener("pointerup", release);
+          btn.addEventListener("pointercancel", release);
+          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        });
+
+        function setOn(on) {
+          overlay.classList.toggle("hidden", !on);
+          toggle.classList.toggle("on", on);
+          try { localStorage.setItem("tc-on", on ? "1" : "0"); } catch (_) {}
+        }
+        var saved = null;
+        try { saved = localStorage.getItem("tc-on"); } catch (_) {}
+        var isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+        setOn(saved === null ? true : saved === "1");
+
+        var msg = document.getElementById("tc-msg");
+        setTimeout(function () { msg.classList.add("gone"); }, 5000);
+        setTimeout(function () { msg.remove(); }, 5500);
+
+        toggle.addEventListener("pointerdown", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          setOn(overlay.classList.contains("hidden"));
+        });
+      })();
+    </script>
+  </body>
 </html>
